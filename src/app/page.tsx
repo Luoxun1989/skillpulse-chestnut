@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { WeeklyTimeline } from "@/components/WeeklyTimeline";
+import { BriefingPlayer } from "@/components/briefing/BriefingPlayer";
 
 export default function Home() {
     return (
@@ -14,6 +15,9 @@ export default function Home() {
                     </h1>
                 </div>
             </section>
+            <div className="max-w-7xl mx-auto px-4 mb-3">
+                <BriefingPlayer variant="compact" />
+            </div>
             <div className="max-w-7xl mx-auto px-4 mb-3">
                 <Link
                     href="/bingo"
