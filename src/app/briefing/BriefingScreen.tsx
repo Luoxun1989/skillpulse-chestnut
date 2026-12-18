@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Check, Copy } from "lucide-react";
 import { BriefingPlayer } from "@/components/briefing/BriefingPlayer";
 import type { Briefing } from "@/types/briefing";
 
@@ -14,6 +15,7 @@ export function BriefingScreen() {
     const initial = searchParams.get("issue");
     const [issue, setIssue] = useState<number | null>(initial ? Number(initial) : null);
     const [history, setHistory] = useState<Briefing[]>([]);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         fetch("/api/briefing/history?limit=10", { cache: "no-store" })
@@ -34,9 +36,41 @@ export function BriefingScreen() {
         }
     };
 
+    const copyFeed = async () => {
+        try {
+            await navigator.clipboard.writeText("https://www.skillpulse.cn/podcast.xml");
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* 忽略：用户可手动复制 */
+        }
+    };
+
     return (
         <div>
             <BriefingPlayer issue={issue} variant="full" />
+
+            <div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="text-sm font-semibold">订阅播客</div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                        在 Apple Podcasts / 小宇宙 里选择「通过 RSS 添加」，粘贴这个地址即可
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
+                    <code className="text-xs rounded bg-slate-100 dark:bg-slate-800 px-2 py-1">
+                        /podcast.xml
+                    </code>
+                    <button
+                        type="button"
+                        onClick={copyFeed}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+                    >
+                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        {copied ? "已复制" : "复制 RSS"}
+                    </button>
+                </div>
+            </div>
 
             {issue !== null && (
                 <button
